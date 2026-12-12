@@ -52,10 +52,11 @@
 
 ## 发布
 
-- `npm pack` 出 tarball，或直接把仓库目录作为 bundle 安装；
-- 依赖只需要 DSH 的 `dsh-tools` / `cordis` / `schemastery`，没有额外运行时；
-- 数据按用户 home 存，不写工作区；
-- 本机专用的 `PLUGIN_RULES` 保留作示例，删掉也能跑（会退化成按前缀分组）。
+- GitHub：`github:SRQ-kz/dsh-plugin-picker#v0.7.0`（DSH 插件管理器直接认 git 规格）；
+- 本地 tgz：`npm pack` 产物，`npm install ./dsh-plugin-picker-0.7.0.tgz`；
+- npm（可选）：包名 `dsh-plugin-picker`，`npm publish --access public` 后可 `npm install dsh-plugin-picker`。
+
+依赖只需要 `dsh-tools` / `cordis` / `schemastery`，没有额外运行时；数据按用户 home 存，不写工作区。
 
 ## 接口
 
