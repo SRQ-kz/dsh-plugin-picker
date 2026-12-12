@@ -1,0 +1,32 @@
+{
+  "name": "dsh-plugin-picker",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "description": "按会话组合工具：给每个会话套一套「看得见哪些工具」的预设，减少提示词体积与误调用。",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node test/reversible.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}

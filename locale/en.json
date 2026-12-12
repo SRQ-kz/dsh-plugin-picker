@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Plugin set",
+    "description": "Hide tools per plugin: save presets, whitelist host-level plugins, apply one preset from the new-session row."
+  }
+}
