@@ -296,6 +296,7 @@ export function apply(ctx, config) {
   const storageError = { value: undefined };
   const seen = new Set();
   const dataFile = path.join(os.homedir(), '.dsh', 'storages', 'plugin-picker', 'rule.json');
+  const ERROR_FILE = path.join(os.homedir(), '.dsh', 'storages', 'plugin-picker', 'last-error.json');
 
   function loadRule() {
     try {
@@ -656,8 +657,11 @@ export function apply(ctx, config) {
   function desiredDeny(agent) {
     const stored = sessionRule(agent);
     const rule = stored && stored.rule;
-    const names = agentToolNames(agent);
-    const source = names.length ? names : globalToolNames();
+    // Always answer from a stable universe. Reading back only the *visible*
+    // tools would drop the hidden ones from the candidate set, flip the deny
+    // list to empty on the next step, and make tools reappear — the harness
+    // then reports an availability change mid-run.
+    const source = [...new Set([...globalToolNames(), ...agentToolNames(agent), ...seen])].sort();
     // DSH's own tools always stay: only extra plugins are optional per session.
     const extra = (name) => {
       const plugin = pluginOf(name);
@@ -719,7 +723,7 @@ export function apply(ctx, config) {
     const deny = desiredDeny(agent);
     const signature = deny.join('\n');
     const current = applied.get(agent);
-    if (current && current.signature === signature) return;
+    if (current && current.signature === signature && !current.failed) return;
 
     const previousDeny = current && current.signature ? current.signature.split('\n') : [];
     if (current && typeof current.dispose === 'function') {
@@ -744,8 +748,26 @@ export function apply(ctx, config) {
     try {
       applied.set(agent, { signature, dispose: registry.restrict({ deny }) });
       restartRequired.delete(sessionId);
-    } catch {
-      /* unknown names or an unscoped context: leave the tools visible */
+    } catch (error) {
+      // Keep the failed signature installed so this is retried on the next
+      // step, and leave a breadcrumb: a silent failure looks exactly like
+      // "the plugin did nothing".
+      applied.set(agent, { signature, dispose: null, failed: true });
+      try {
+        fs.mkdirSync(path.dirname(ERROR_FILE), { recursive: true });
+        fs.writeFileSync(
+          ERROR_FILE,
+          JSON.stringify({
+            at: new Date().toISOString(),
+            sessionId,
+            denyCount: deny.length,
+            sample: deny.slice(0, 8),
+            error: String(error?.message ?? error),
+          }, null, 2),
+        );
+      } catch {
+        /* diagnostics are best effort */
+      }
     }
   }
 

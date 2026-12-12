@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-picker",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "type": "module",
   "description": "按会话组合工具：给每个会话套一套「看得见哪些工具」的预设，减少提示词体积与误调用。",
